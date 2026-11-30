@@ -488,7 +488,7 @@ pre code { background: none; border: 0; padding: 0; font-size: inherit; overflow
 
 <footer class="foot">
   <div class="wrap">
-    <p>출처: RayWorkV3 업데이트 이력 문서(2026-11), Release.txt 빌드 기록(1.3.1.42 – 1.3.1.134), RayWorkV3_1.3 저장소 main 브랜치 커밋 기록(Release.txt에 없는 빌드)</p>
+    <p>출처: RayWorkV3 업데이트 이력 문서(2026-11), Release.txt 빌드 기록(1.3.1.42 – 1.3.1.134), RayWorkV3_1.3 저장소 main 브랜치 커밋 기록(Release.txt에 없는 빌드, 2026-11-27까지)</p>
     <p>시각은 빌드 기록 기준입니다. 빌드 번호가 기록되지 않은 항목은 '빌드 미기재'로 표시합니다.</p>
   </div>
 </footer>
@@ -603,6 +603,72 @@ pre code { background: none; border: 0; padding: 0; font-size: inherit; overflow
    업데이트 데이터 — 새 항목은 배열 맨 위에 추가
    ===================================================================== */
 const UPDATES = [
+  {
+    date: '2026-11-27', time: '18:53', build: '1.3.1.140', types: ['fix', 'add', 'change'],
+    title: '도형 Center Z를 VCM Z 지령에 반영, SPO Mode 콤보 통합, DDO 미연결 시 작업 시작 전 알람',
+    lead: '1.3.1.140 버전 변경(11-25) 이후 main에 반영된 변경입니다. 빌드 번호는 1.3.1.140 그대로입니다.',
+    groups: [
+      { type: 'fix', items: [
+        ['Center Z', '도형 Center Z가 VCM(RTC 3D Z) 지령에 반영되지 않던 문제 수정 (라인·사각형·호·타원·SS·Combine 등, 수동·자동 공통). 이어진 두 도형의 Z가 다르면 앞 도형 Z로 용접되던 것도 Z 이동 후 출사. Center Z가 0이 아닌 잡은 Z 지령이 달라지므로 확인 필요'],
+        'Builder에서 도형 붙여넣기·회전, 모션 중앙 이동·방향키 이동 때 Center Z가 0으로 지워지던 문제 수정. SS2·SS3 Center Z 입력 범위를 다른 도형과 같게 맞춤',
+        ['냉각수', 'PD Sensor 옵션 Cooling Water의 온도 차·유량 차 설정 칸이 서로 바뀌어 연결되던 문제 수정. 저장값은 그대로라 화면에 보이는 값이 서로 바뀌므로 배포 후 Head별 값 확인·재입력 필요'],
+        'Lot 첫 APA에서 마지막 타일이 검게 나와 재검사하던 문제 수정 (APA·파노라마 촬영 끝 판정을 위치 순서 기준으로 변경, 프레임 수가 맞지 않으면 경고 로그)',
+        'Use Serial Number 꺼짐일 때 Lot 시리얼이 LDD 25자 제한을 넘던 문제 수정 (LotID_MMddHHmmss 형식, 25자 초과 시 앞 25자만 전송). Builder 테스트 Lot 이름은 Test_MMddHHmmss로 변경',
+        'SPO 사용 시 LDD 템플릿 적용·검증도 좌표 동기화와 같이 대표 도형만 전송 (기존: SPO seq에 없는 도형까지 보내 실제로 적용되지 않고 검증 창에 회신 없음 대량 표시)',
+        'LDDController 잡 검증 때 seq에 없는 도형이 있으면 오류로 멈추고 RayWork가 240초 기다린 뒤 연결이 끊기던 문제 수정 (해당 항목은 회신 없음으로 표시)',
+        '모션 사용하기 꺼짐(모션 카드 없는 PC)에서 DryRun이 시작하자마자 DRYRUN_ALARM으로 끝나던 문제 수정 (서보 알람 감시 생략)',
+      ] },
+      { type: 'add', items: [
+        ['SPO Mode', 'LDD 옵션 SPO 줄의 Use SPO·SPO Gap 체크박스를 SPO Mode 콤보로 통합 (사용안함 / Queue 모드 / Sequence 모드, 기본 사용안함). Queue·Sequence 모두 Gap과 용접에 SPO 적용. 기존 Use SPO·SPO Gap 설정은 이어받지 않으므로 SPO를 쓰던 장비는 콤보를 다시 선택'],
+        'SPO Sequence 모드 추가: RTC를 먼저 실행하고 앞 결과를 받은 뒤 start를 하나씩 보내는 비교 시험용 (레이저 OFF 드라이런 기준). 모션마다 Queue/Sequence 택타임 비교 로그 기록. SPO 모드를 바꾼 뒤에는 LDD 좌표 동기화 다시 실행, Use DDO 꺼짐이면 Gap은 기존 방식으로 측정(시작 로그에 경고)',
+        ['DDO 시작 전 점검', 'Use DDO 켜짐인데 DDO 수신기가 없거나 DDO가 연결되지 않으면(최대 5초 대기) 착공보고(201) 전에 DDO 알람으로 작업 시작 중단. 기존에는 모션마다 20초 기다린 뒤 전부 Gap NG. LDD Gap Enable 꺼짐 또는 DDO Port 0이면서 Use DDO 켜짐이면 Gap 없는 잡도 시작되지 않으므로 설정 확인'],
+        ['Directory for PSN', 'LDD 옵션 Save ASCII Tracked Data 아래 Directory for PSN 체크박스 추가 (기본 꺼짐). LDD 동기화 때 seq에 반영, 해제하면 다음 동기화 때 false로 돌아감 (신버전 LDDController 필요)'],
+        ['LDDController', '잡 파일 빠른 읽기/쓰기 옵션 추가 (옵션, 기본 꺼짐). 켜면 템플릿 적용 때 파일당 1회 읽기·쓰기로 속도 개선, 형식이 다른 파일은 기존 방식으로 처리'],
+      ] },
+      { type: 'change', items: [
+        'DryRun·Welder 화면 Head 구분: Head1은 원래 색, Head2는 회색 점선으로 고정 (1.3.1.140에서 두 Head 모두 원래 색으로 고정해 Head 구분이 안 되던 것 보완, Head 전환 속도 개선은 유지)',
+        '파워 범위 판정을 레이저 OFF 드라이런에서도 실행 (OFF 측정값은 바닥값이라 실제 Spec이면 NG가 정상, 용접 결과 반영을 켠 채 OFF로 돌리면 약용접으로 집계). 판정하지 않은 이유를 모션마다 메인 로그 요약 줄로 기록',
+        'SensorLog 저장 위치를 날짜 폴더(로그루트\\yyyyMM\\yyyyMMdd\\SensorLog\\HeadN)로 이동해 1.3.1.140 로그 폴더 구조에 맞춤, Builder 적외선 카메라 화면 Open 버튼도 같은 파일을 열도록 수정. 기존 로그루트\\log\\SensorLog 파일은 옮기지 않으며 자동삭제 대상에서 빠지므로 필요하면 수동 삭제',
+        ['로그', '자동 APBA 로그를 [APBA] Start / 시도별 결과 / End로 정리(이동·포커스 실패도 기록), PLC 통신 통계는 10분 주기 대신 Lot 끝 요약 1줄 + 이상 구간만, SPO·Trigger 로그 영문화·줄 수 축소, DDO 결과 미수신 시 수신기 상태 기록, DryRun 취소 시 멈춘 모션 번호 기록, "Laser Control is null"을 RTC Card Not Found / LDD Control is null로, "I/O Servo Error"를 "PLC Servo Position Off"로 변경'],
+        'LDDController Release 빌드를 64비트로 변경',
+      ] },
+    ],
+  },
+  {
+    date: '2026-11-25', time: '10:56', build: '1.3.1.140', types: ['add', 'change', 'fix'],
+    site: '이랜텍',
+    title: '파워 범위 판정·선행 APBA·Start 시 Lot ID 재확인 추가, 로그 폴더 구조 변경, 카메라 Live 무언정지·YLS 알람 클리어 수정',
+    groups: [
+      { type: 'add', items: [
+        ['파워 범위 판정', '도형별 Avr Power(Center/Ring)를 헤드별·레시피별(20개) Avr 상한/하한과 비교해 판정 (레이저 모니터링 설정 > 파워 범위 판정 사용). 새 기본값은 꺼짐이지만 기존에 Use Avr Power를 켜서 저장한 장비는 켜진 상태로 유지되므로 Avr 상한/하한 재입력 필요. 판정값은 MES 보고값과 같은 정수 기준. 결과는 KeyHole.csv의 CenterJudge·RingJudge 열에 기록'],
+        ['파워 범위 판정', '용접 결과 반영 옵션 추가 (기본 꺼짐 = KeyHole.csv 기록만). 켜면 범위를 벗어난 도형을 약용접으로 MES 보고·재용접 대상 처리 (키홀 과용접이면 과용접 우선)'],
+        ['파워 스펙 화면', 'Head-1 / Head-2 탭, 레시피 색·이름 선택, 전체 레시피를 다른 헤드에 복사 버튼 추가'],
+        ['선행 APBA', '먼저 끝난 헤드 APBA 진행 옵션 추가 (옵션, 기본 꺼짐, LDD 옵션 Auto APBA). 한쪽 헤드가 먼저 끝나면 다른 헤드 작업을 기다리지 않고 APBA 시작 (Run APBA After Job 켜진 헤드만). APBA 실패 알람은 작업이 끝난 뒤 발생'],
+        ['Lot ID 재확인', 'Start 시 Lot ID 재확인 옵션 추가 (옵션, 기본 꺼짐, 통신 > PLC Address). Start 때 PLC Lot ID를 다시 읽어 받은 Lot과 다르거나 읽지 못하면 알람 후 착공보고(201)·작업 시작 안 함. 알람 리셋 후 다음 Start에 다시 확인'],
+        ['LDD 시리얼', 'LDD 옵션 Use Serial Number 추가 (기본 켜짐 = 기존 동작). 해제 시 측정마다 시리얼을 등록하지 않고 Lot이 바뀔 때 모션 이동 중 1번만 등록 (yyMMdd_HHmmss_LotID), 결과 시리얼 확인 생략. 변경 후 프로그램 재시작 필요'],
+        ['로그', 'LDD Start 응답 시간(모션별·DryRun 합계), Head 버튼 전환 시간, APBA NG로 Ready·Start가 막힐 때 사유를 메인 로그에 기록'],
+        '개발·시험용 가상 장치 모드 추가 (OfflineMode.xml이 있을 때만 동작, 없으면 기존과 같음)',
+      ] },
+      { type: 'change', items: [
+        ['로그 폴더', '로그 폴더를 yyyyMM\\yyyyMMdd\\HHmmss_LotID 시간순 구간으로 변경. Start I/O 때 새 Lot 폴더를 시작하고, 작업 뒤 유휴·APBA 로그는 다음 Lot 전까지 같은 폴더에 기록 (프로그램 시작 시 HHmmss_NoLot). MES·SysMon 등 기타 로그도 날짜 폴더 아래로 이동, 기존 로그는 이동하지 않음'],
+        ['메인 로그 정리', '메인 로그(log / head1_log / head2_log) 인코딩 UTF-16 → UTF-8 (파일 크기 약 절반). LDD-Gap 완료 줄 중복 제거 + GapNG 심 번호 요약, APA 결과 여러 줄 → 1줄 (구간별 시간 포함), 키홀 NoData 셀당 4줄 → 샷당 1줄, DDO Gap 줄은 정상이면 요약만. Gap CSV에 Left·Right 열 추가, Builder Shot End 로그를 헤드별로 기록'],
+        ['카메라 Live', '카메라 Live 검사를 착공보고(201) 전과 작업 시작 맨 앞으로 이동. 실패 시 카메라 라이브를 자동 재시작해 다시 확인하고, 그래도 실패하면 설비 알람(PLC 알람 코드 포함)으로 정지 (기존: 알람 없이 멈춤)'],
+        ['PLC 통신', '다른 기능의 PLC 읽기도 PLC 통신 스레드에서 처리 (응답 뒤섞임 방지). 통신 시간·쓰기 실패 로그 추가, 통신 실패 로그는 첫 실패·60초마다·복구 시에만 기록 (기존: 500ms마다)'],
+        '직선 도형을 잘게 나누지 않고 한 벡터로 출사 (슬로프 미사용 시). 슬로프 사용·스파이럴 심은 기존 분할 그대로',
+        '생산수량(팩)은 본용접 완료만 집계 (재용접 완료 제외)',
+        ['NG 목록', 'LDD 키홀 측정값 없음(NaN / X) 심을 "No Signal"로 표시 (판정·MES는 약용접 그대로). 파워 범위 판정 NG 약용접 도형도 NG 목록에 표시'],
+        ['레이저 모니터링 설정', '사용하지 않던 Judgment Type·객체별 판정·Peak/Time 판정·객체 수 제한·Apply 버튼 삭제, Avr 상한 기본값 10 → 2000W'],
+        'DryRun·Welder 화면 Head1/Head2 버튼 전환 속도 개선 (두 Head 모션을 원래 색으로 고정 표시)',
+      ] },
+      { type: 'fix', items: [
+        'YLS 레이저 응답 지연 후 알람 클리어가 되지 않던 문제 수정 (기존: 프로그램 재시작 전까지 복구 불가 → 재연결 후 알람 클리어로 복구)',
+        '샘플심 후 카메라 라이브가 복구되지 않아 다음 Lot이 시작되지 않던 문제 수정 (샘플심은 파노라마 저장 안 함)',
+        '재작업 후 LDD Status 표가 비어 버리던 문제 수정 (마지막 재작업 모션 결과 유지)',
+        'NG 목록에서 이미 표시된 행이 약용접 → 과용접으로 바뀌어도 표시가 갱신되지 않던 문제 수정',
+        '로그 ShotTotalTime 소수점이 항상 .00으로 남던 문제 수정 (0.01ms 까지 기록)',
+      ] },
+    ],
+  },
   {
     date: '2026-11-19', build: '1.3.1.139', types: ['fix'], site: '대전기술원',
     title: 'Power Ramping: End Pulse(종료 파워 램핑) 마지막 단계가 출력되지 않던 문제 수정',

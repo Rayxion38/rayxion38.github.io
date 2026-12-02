@@ -437,10 +437,10 @@ pre code { background: none; border: 0; padding: 0; font-size: inherit; overflow
     <h1>RayWorkV3 1.2 업데이트 이력</h1>
     <p class="lede">RayWorkV3 1.2 버전(빌드 1.2.0.x)의 기능 추가, 개선·변경, 버그 수정 내역입니다. 최신 항목이 위에 있습니다.</p>
     <dl class="spec">
-      <div><dt>최신 빌드</dt><dd id="s-build">1.2.0.259</dd></div>
-      <div><dt>최종 갱신</dt><dd id="s-updated">2026-11-30</dd></div>
-      <div><dt>기록 기간</dt><dd id="s-period">2026.04 – 2026.11</dd></div>
-      <div><dt>업데이트</dt><dd id="s-total">40건</dd></div>
+      <div><dt>최신 빌드</dt><dd id="s-build">1.2.0.263</dd></div>
+      <div><dt>최종 갱신</dt><dd id="s-updated">2026-12-02</dd></div>
+      <div><dt>기록 기간</dt><dd id="s-period">2026.04 – 2026.12</dd></div>
+      <div><dt>업데이트</dt><dd id="s-total">44건</dd></div>
     </dl>
   </div>
 </header>
@@ -489,7 +489,7 @@ pre code { background: none; border: 0; padding: 0; font-size: inherit; overflow
 
 <footer class="foot">
   <div class="wrap">
-    <p>출처: RayWorkV3_1.2 저장소 main 브랜치 커밋 기록과 개발 작업 기록(1.2.0.203 – 1.2.0.259)</p>
+    <p>출처: RayWorkV3_1.2 저장소 main 브랜치 커밋 기록과 개발 작업 기록(1.2.0.203 – 1.2.0.263)</p>
     <p>날짜와 시각은 각 빌드의 버전 변경 커밋 기준입니다. 1.2.0.191은 저장소에 처음 등록된 기준 버전이라 별도 항목이 없습니다.</p>
   </div>
 </footer>
@@ -499,6 +499,75 @@ pre code { background: none; border: 0; padding: 0; font-size: inherit; overflow
    업데이트 데이터 — 새 항목은 배열 맨 위에 추가
    ===================================================================== */
 const UPDATES = [
+  {
+    date: '2026-12-02', time: '17:22', build: '1.2.0.263', types: ['change'],
+    title: '높이 측정 결과를 CAD 화면의 측정 라인 위에 표시',
+    keywords: ['높이 측정', 'Height Measure', 'AimingShot', 'KHD', 'Min/Max/Avg'],
+    groups: [
+      { type: 'change', items: [
+        '높이 측정 결과를 별도 오버레이 대신 CAD 화면의 측정 라인 바로 위에 표시 (오버레이가 CAD 화면에 가려 보이지 않던 문제). 성공은 측정 ID 와 Min / Max / Avg(mm)·판정을 초록색, 실패는 "Measure Failed" 와 사유를 빨간색, 결과 전에는 측정 ID 만 회색으로 표시',
+      ] },
+    ],
+  },
+  {
+    date: '2026-12-02', time: '17:05', build: '1.2.0.262', types: ['add', 'change', 'fix'],
+    title: '높이 측정 Shape (AimingShot KHD 측정 → Z 반영), AimingShot Job 설정, Spectra 알람 오탐 수정',
+    lead: 'AimingShot(LDD) 측정 결과로 다른 Shape 의 Z 를 맞추는 높이 측정 기능이 추가되었습니다. AimingShot 을 사용하지 않는 사이트는 기존 동작과 같습니다.',
+    keywords: ['높이 측정', 'Height Measure', 'AimingShot', 'LDD', 'KHD', 'Job', 'Result Timeout', 'Use 3D', 'Spectra', 'Explorer One', '0401', 'THG'],
+    groups: [
+      { type: 'add', items: [
+        '높이 측정(Height Measure) Shape 추가: 측정 ID 자동 발급(읽기 전용), 출력 0% 로 측정만 수행. 다른 Shape 이 측정 ID 를 참조해 Min / Max / Average / Max-Min 중 하나를 Z 로 사용 (Use 3D + RTC6)',
+        'AimingShot 사용 시 속성창에 "AimingShot" 항목 표시, Shape 별 Job 이름 설정. 샷 직전에 Start "Job" 으로 Job 설정 (빈 이름 = 현재 Job, AimingShot Remote 모드 필요). 설정 실패 시 샷하지 않음',
+        '측정 Shape 샷 전에 시리얼(측정 ID-시각)을 등록하고 샷 후 같은 시리얼의 판정과 KHD-FTMIN / FTMAX / FTAVG 값(um → mm)을 받아 참조 Shape Z 에 반영',
+        '옵션 AimingShot 에 "Result Timeout"(ms, 기본 3000) 추가: 측정 결과를 기다리는 최대 시간',
+        'Z 반영 시 Shape 별 변경 전·후 Z 와 변화량을 로그로 기록',
+      ] },
+      { type: 'change', items: [
+        '측정 실패(결과 없음·시간 초과·값 없음) 시 그 측정을 참조하는 Shape 은 샷하지 않음 (여러 Shape 을 함께 샷하는 경우 포함)',
+        '참조 Shape 만 따로 샷하면 같은 측정 ID 의 마지막 측정 결과를 사용. 결과가 없으면 경고 로그 후 그 Shape 은 샷하지 않음',
+        'Builder 속성창에 측정 결과 상태(측정 시각·판정·시리얼 / 실패 사유) 표시',
+        'AimingShot 연결 중 주기적으로 시리얼을 조회하던 통신 제거',
+        'Spectra Explorer One: Marker 화면과 온도 로그에서 THG 온도 제거 (현장 레이저 THG 없음)',
+      ] },
+      { type: 'fix', items: [
+        'AimingShot 연결 성공 시 연결 실패 로그가 남던 문제 수정 (조건 반대)',
+        'Spectra: Marker 시작 직후 0401 Measured power error 알람이 잠깐 켜졌다 꺼지던 문제 수정 (Laser On 을 보낸 직후 상태로 판정하던 문제)',
+      ] },
+    ],
+  },
+  {
+    date: '2026-12-02', time: '15:08', build: '1.2.0.261', types: ['add', 'change'],
+    title: 'Spectra Explorer One 레이저 온도 로그·화면 표시',
+    keywords: ['Spectra', 'Explorer One', '베이스플레이트 온도', 'Plate Temp', 'Diode', 'SHG', 'Shot End', '온도 로그'],
+    groups: [
+      { type: 'add', items: [
+        'Spectra Explorer One: Shot End 로그 다음 줄에 레이저 온도 로그 기록 (베이스플레이트·다이오드 온도, SHG, HEAD / TCONT / PSUPPLY 상태 비트). 모니터링 중 순환 조회한 마지막 값 사용',
+        'Marker 레이저 상태 화면에 Plate Temp 칸 복구',
+      ] },
+      { type: 'change', items: [
+        'Spectra Shot End 로그의 온도를 다이오드 온도로 표시 (기존 0.0°C 로 기록), 읽기 실패 시 직전 값 유지. Plate 표기 degC → °C',
+      ] },
+    ],
+  },
+  {
+    date: '2026-12-02', time: '13:33', build: '1.2.0.260', types: ['add', 'change', 'fix'],
+    title: '점 격자 퍼커션 모드(AOM), 플랫필드 교정 개선·검은 화면 수정',
+    keywords: ['퍼커션', 'PERCUSSION_MODE', 'AOM', 'LASER1', 'YLP_SKAM', 'IPG_YLP', '플랫필드', 'Flat Field', 'FlatGain', 'EtherCAT', 'Use Motion I/O'],
+    groups: [
+      { type: 'add', items: [
+        '점 격자 드릴링 모드에 "퍼커션(PERCUSSION_MODE)" 추가: AOM 장비(UseAOM) + YLP_SKAM / IPG_YLP 에서 RTC6 LASER1 펄스열을 AOM 게이트로 사용, 점마다 발화 시간만큼 출사. 조건이 맞지 않으면 기존(NONE) 동작. 스테이지 분할 해칭은 미지원',
+        '플랫필드 교정: 프레임 평균, 입력 검증, 자동 게인(FlatGain = 0), 게인 변경 즉시 반영, 노출 차이에 따른 dark 보정',
+        'EtherCAT 모션 사용 시 "Use Motion I/O" 옵션 (기본 꺼짐, 모션 초기화 시 I/O 모듈 확인 로그만)',
+      ] },
+      { type: 'change', items: [
+        '플랫필드 교정 실패 타일이 있으면 교정 전체를 지우고 MIL 에러 내용을 팝업으로 표시, 교정 팝업 한글화',
+      ] },
+      { type: 'fix', items: [
+        '플랫필드 교정 후 파노라마가 전부 검게 나오던 문제 수정 (교정 컨텍스트 오프셋 미설정)',
+        '플랫필드 교정 중 그랩 버퍼를 타일 수만큼 잡아 할당이 실패하던 문제 수정 (버퍼 1개 재사용)',
+      ] },
+    ],
+  },
   {
     date: '2026-11-30', time: '13:30', build: '1.2.0.259', types: ['add', 'fix', 'change'],
     title: 'Use 3D(VCM) 출력 지원, 그리기 중 예외 수정, 파노라마 외곽 타일 잘림 수정',

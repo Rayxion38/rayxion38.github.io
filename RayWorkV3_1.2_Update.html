@@ -501,11 +501,12 @@ pre code { background: none; border: 0; padding: 0; font-size: inherit; overflow
 const UPDATES = [
   {
     date: '2026-12-02', time: '17:22', build: '1.2.0.263', types: ['change'],
-    title: '높이 측정 결과를 CAD 화면의 측정 라인 위에 표시',
+    title: '높이 측정 결과를 CAD 화면의 측정 라인 위에 표시, AimingShot 사용 시에만 높이 측정 메뉴 표시',
     keywords: ['높이 측정', 'Height Measure', 'AimingShot', 'KHD', 'Min/Max/Avg'],
     groups: [
       { type: 'change', items: [
         '높이 측정 결과를 별도 오버레이 대신 CAD 화면의 측정 라인 바로 위에 표시 (오버레이가 CAD 화면에 가려 보이지 않던 문제). 성공은 측정 ID 와 Min / Max / Avg(mm)·판정을 초록색, 실패는 "Measure Failed" 와 사유를 빨간색, 결과 전에는 측정 ID 만 회색으로 표시',
+        '높이 측정 Shape 메뉴와 다른 Shape 의 높이 참조 속성(Measure ID / Z Value)을 옵션 AimingShot 사용 시에만 표시. 작업 파일에 이미 있는 높이 측정 Shape 은 그대로 불러옴',
       ] },
     ],
   },

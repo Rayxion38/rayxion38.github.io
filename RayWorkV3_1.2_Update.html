@@ -500,13 +500,17 @@ pre code { background: none; border: 0; padding: 0; font-size: inherit; overflow
    ===================================================================== */
 const UPDATES = [
   {
-    date: '2026-12-02', time: '17:22', build: '1.2.0.263', types: ['change'],
-    title: '높이 측정 결과를 CAD 화면의 측정 라인 위에 표시, AimingShot 사용 시에만 높이 측정 메뉴 표시',
-    keywords: ['높이 측정', 'Height Measure', 'AimingShot', 'KHD', 'Min/Max/Avg'],
+    date: '2026-12-02', time: '17:22', build: '1.2.0.263', types: ['change', 'fix'],
+    title: '높이 측정 결과를 CAD 화면의 측정 라인 위에 표시, AimingShot 사용 시에만 높이 측정 메뉴 표시, AimingShot Remote 아닐 때·연결 실패 시 AimingShot 없이 샷',
+    keywords: ['높이 측정', 'Height Measure', 'AimingShot', 'KHD', 'Min/Max/Avg', 'Remote', '연결 끊김'],
     groups: [
       { type: 'change', items: [
         '높이 측정 결과를 별도 오버레이 대신 CAD 화면의 측정 라인 바로 위에 표시 (오버레이가 CAD 화면에 가려 보이지 않던 문제). 성공은 측정 ID 와 Min / Max / Avg(mm)·판정을 초록색, 실패는 "Measure Failed" 와 사유를 빨간색, 결과 전에는 측정 ID 만 회색으로 표시',
         '높이 측정 Shape 메뉴와 다른 Shape 의 높이 참조 속성(Measure ID / Z Value)을 옵션 AimingShot 사용 시에만 표시. 작업 파일에 이미 있는 높이 측정 Shape 은 그대로 불러옴',
+        '샷 전에 AimingShot 이 Remote 모드인지 확인. Remote 가 아니거나 연결 실패·끊김·무응답이면 AimingShot 명령(Job 설정·측정) 없이 샷: 높이 측정 Shape 은 샷하지 않고, 참조 Shape 은 자기 Z 로 샷 (경고 로그). 높이 측정 Shape 만 있는 샷은 샷 에러',
+      ] },
+      { type: 'fix', items: [
+        'AimingShot 이 종료되어 연결이 끊긴 뒤 다시 연결하지 않고 명령마다 2초씩 기다리던 문제 수정 (끊김 감지 후 다음 명령 때 재연결)',
       ] },
     ],
   },
